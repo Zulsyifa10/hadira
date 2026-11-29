@@ -1,59 +1,72 @@
+{{-- Halaman Dashboard — Pemilik: Dhira.
+     Class memakai awalan hd- (CSS di public/css/pages.css), JS di public/js/pengguna/dashboard.js.
+     Sidebar dan topbar berasal dari layouts.app milik Ade. --}}
 @extends('layouts.app')
-@section('title', 'Dashboard — Circle Attendance')
+@section('title', 'Dashboard — Hadira')
 @section('heading', 'Dashboard')
 @section('subheading', 'Ringkasan aktivitas absensi kamu hari ini.')
 
 @section('content')
-<div class="dash-top">
-    <section class="hero">
-        <div class="hero-date">Senin, 26 Oktober 2026</div>
-        <h2>Selamat pagi, Ayu! ☀️</h2>
-        <p>Semangat berkarya hari ini.<br>Kehadiranmu membuat perbedaan.</p>
-        <span class="hero-loc"><x-icon name="pin" :size="16" />Kantor Pusat · Jakarta</span>
-        <img class="hero-img" src="{{ asset('images/hero-illustration.png') }}" alt="">
-    </section>
-
-    <section class="card status-card">
-        <div class="card-head"><h2>Status hari ini</h2><span class="badge badge-hadir">Hadir</span></div>
-        <div class="status-times">
-            <div><small>Jam masuk</small><strong>08:00</strong></div>
-            <div><small>Jam pulang</small><strong class="empty">— : —</strong></div>
+<div class="hd-page">
+    <!-- Sapaan + status hari ini -->
+    <section class="hd-dash-top">
+      <div class="hd-hero-card">
+        <div class="hd-hero-content">
+          <p class="hd-hero-date" id="hero-date"></p>
+          <h2 id="hero-greeting">Selamat pagi!</h2>
+          <p class="hd-hero-text">Semangat berkarya hari ini.<br>Kehadiranmu membuat perbedaan.</p>
+          <span class="hd-hero-location"><i data-lucide="map-pin"></i><span id="hero-location"></span></span>
         </div>
-        {{-- TODO backend: aksi absen masuk / pulang --}}
-        <button type="button" class="btn btn-primary btn-block"><x-icon name="logout" :size="18" />Absen pulang</button>
-        <p class="status-note">Jam kerja hari ini: 08:00 – 17:00 WIB</p>
+        <div class="hd-hero-art">
+          <!-- Ilustrasi dari Figma -->
+          <img src="{{ asset('images/ilustrasi-dashboard.svg') }}" alt="Karyawan menyapa di depan laptop">
+        </div>
+      </div>
+
+      <div class="hd-card hd-status-card">
+        <div class="hd-status-head">
+          <h3 class="hd-card-title">Status hari ini</h3>
+          <span id="status-badge"></span>
+        </div>
+        <div class="hd-status-times">
+          <div><p class="hd-muted">Jam masuk</p><p class="hd-time" id="jam-masuk">--:--</p></div>
+          <div><p class="hd-muted">Jam pulang</p><p class="hd-time" id="jam-pulang">--:--</p></div>
+        </div>
+        <button class="hd-btn hd-btn-primary hd-btn-block" id="btn-absen"></button>
+        <p class="hd-status-note">Jam kerja hari ini: 08:00 – 17:00 WIB</p>
+      </div>
     </section>
-</div>
 
-<div class="section-title"><h2>Ringkasan bulan ini</h2><span>Oktober 2026</span></div>
-<div class="stats">
-    <article class="card stat"><div class="stat-top">Hadir <x-icon name="cal-check" :size="20" class="c-green" /></div><div class="stat-num">18<small>hari</small></div><div class="stat-bar bg-green"></div></article>
-    <article class="card stat"><div class="stat-top">Terlambat <x-icon name="clock" :size="20" class="c-amber" /></div><div class="stat-num">2<small>hari</small></div><div class="stat-bar bg-amber"></div></article>
-    <article class="card stat"><div class="stat-top">Izin <x-icon name="file-check" :size="20" class="c-blue" /></div><div class="stat-num">1<small>hari</small></div><div class="stat-bar bg-blue"></div></article>
-    <article class="card stat"><div class="stat-top">Sisa cuti <x-icon name="cal-heart" :size="20" class="c-gray" /></div><div class="stat-num">8<small>hari</small></div><div class="stat-bar bg-gray"></div></article>
-</div>
-
-<section class="card" style="margin-top:28px">
-    <div class="card-head">
-        <h2>Absensi terbaru</h2>
-        <a href="{{ route(($role ?? 'employee') === 'admin' ? 'hadira.admin.history' : 'hadira.employee.history') }}" class="link-teal">Lihat semua riwayat <x-icon name="arrow-right" :size="14" :stroke="2.2" /></a>
+    <!-- Ringkasan bulan ini -->
+    <div class="hd-section-head">
+      <h3 class="hd-section-title">Ringkasan bulan ini</h3>
+      <span class="hd-muted" id="bulan-label"></span>
     </div>
-    <div class="table-wrap">
-        <table class="table">
-            <colgroup><col style="width:26.3%"><col style="width:22.2%"><col style="width:24.9%"><col style="width:26.6%"></colgroup>
-            <thead><tr><th>Tanggal</th><th>Jam masuk</th><th>Jam pulang</th><th>Status</th></tr></thead>
-            <tbody>
-                <tr><td>Senin, 26 Okt 2026</td><td>08:00</td><td>—</td><td><span class="badge badge-hadir">Hadir</span></td></tr>
-                <tr><td>Jumat, 23 Okt 2026</td><td>07:54</td><td>17:02</td><td><span class="badge badge-hadir">Hadir</span></td></tr>
-                <tr><td>Kamis, 22 Okt 2026</td><td>08:18</td><td>17:10</td><td><span class="badge badge-terlambat">Terlambat</span></td></tr>
-                <tr><td>Rabu, 21 Okt 2026</td><td>—</td><td>—</td><td><span class="badge badge-izin">Izin</span></td></tr>
-            </tbody>
+    <section class="hd-stats" id="stats"></section>
+
+    <!-- Absensi terbaru -->
+    <section class="hd-card hd-recent-card">
+      <div class="hd-card-head">
+        <h3 class="hd-card-title">Absensi terbaru</h3>
+        <a href="{{ route(($role ?? 'employee') === 'admin' ? 'hadira.admin.history' : 'hadira.employee.history') }}" class="hd-link">Lihat semua riwayat <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="hd-table-wrap">
+        <table class="hd-table">
+          <thead><tr><th>Tanggal</th><th>Jam masuk</th><th>Jam pulang</th><th>Status</th></tr></thead>
+          <tbody id="recent-body"></tbody>
         </table>
-    </div>
-</section>
+      </div>
+    </section>
 
-<div class="info-bar" style="margin-top:24px">
-    <span class="left"><x-icon name="info" :size="18" />Jangan lupa absen pulang sebelum meninggalkan kantor. Selamat bekerja!</span>
-    <a href="#">Panduan absensi <x-icon name="arrow-up-right" :size="13" :stroke="2.2" /></a>
+    <div class="hd-info-banner hd-dash-banner">
+      <i data-lucide="info"></i>
+      <span class="hd-grow">Jangan lupa absen pulang sebelum meninggalkan kantor. Selamat bekerja!</span>
+      <a href="#" class="hd-link">Panduan absensi <i data-lucide="arrow-up-right"></i></a>
+    </div>
 </div>
+{{-- Script halaman (milik Dhira). Ikon memakai Lucide. --}}
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="{{ asset('js/pengguna/data.js') }}"></script>
+<script src="{{ asset('js/pengguna/utils.js') }}"></script>
+<script src="{{ asset('js/pengguna/dashboard.js') }}"></script>
 @endsection
